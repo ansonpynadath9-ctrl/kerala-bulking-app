@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 
 type Gender = "male" | "female";
@@ -33,7 +34,6 @@ function calculateBulkingTargets(
   heightCm: number,
   activity: ActivityLevel,
 ): BulkingResult {
-  // Mifflin-St Jeor equation
   const bmr =
     gender === "male"
       ? 10 * weightKg + 6.25 * heightCm - 5 * age + 5
@@ -47,8 +47,8 @@ function calculateBulkingTargets(
 }
 
 const inputClass =
-  "w-full rounded-lg border border-foreground/20 bg-background px-3 py-2.5 text-sm text-foreground shadow-sm transition-colors focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/30";
-const labelClass = "block text-sm font-medium text-foreground/80 mb-1.5";
+  "w-full rounded-lg border border-zinc-800 bg-transparent px-3.5 py-2.5 text-sm text-white tracking-wide transition-colors duration-200 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500";
+const labelClass = "block text-sm font-medium tracking-wide text-zinc-400 mb-2";
 
 export default function OnboardingForm() {
   const [age, setAge] = useState("");
@@ -78,7 +78,6 @@ export default function OnboardingForm() {
     setResult(targets);
     setSaved(false);
 
-    // If logged in, upsert to profiles table
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -100,14 +99,13 @@ export default function OnboardingForm() {
     <div className="w-full max-w-md">
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-foreground/10 bg-background p-6 shadow-sm"
+        className="rounded-xl border border-zinc-800 p-8 transition-all duration-300 hover:border-zinc-700 hover:shadow-[0_0_15px_rgba(255,255,255,0.03)]"
       >
-        <h2 className="mb-5 text-xl font-semibold tracking-tight">
+        <h2 className="mb-6 text-xl font-semibold tracking-wide text-white">
           Calculate Your Bulking Targets
         </h2>
 
-        <div className="grid grid-cols-2 gap-4">
-          {/* Age */}
+        <div className="grid grid-cols-2 gap-5">
           <div>
             <label htmlFor="age" className={labelClass}>
               Age
@@ -125,7 +123,6 @@ export default function OnboardingForm() {
             />
           </div>
 
-          {/* Gender */}
           <div>
             <label htmlFor="gender" className={labelClass}>
               Gender
@@ -141,7 +138,6 @@ export default function OnboardingForm() {
             </select>
           </div>
 
-          {/* Weight */}
           <div>
             <label htmlFor="weight" className={labelClass}>
               Weight (kg)
@@ -160,7 +156,6 @@ export default function OnboardingForm() {
             />
           </div>
 
-          {/* Height */}
           <div>
             <label htmlFor="height" className={labelClass}>
               Height (cm)
@@ -180,8 +175,7 @@ export default function OnboardingForm() {
           </div>
         </div>
 
-        {/* Activity Level — full width */}
-        <div className="mt-4">
+        <div className="mt-5">
           <label htmlFor="activity" className={labelClass}>
             Activity Level
           </label>
@@ -201,48 +195,52 @@ export default function OnboardingForm() {
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          className="mt-8 w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold tracking-wide text-black transition-all duration-200 hover:bg-zinc-200"
         >
           Calculate
         </button>
       </form>
 
-      {/* Results card */}
       {result && (
-        <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-50 p-6 dark:bg-emerald-950/30">
-          <h3 className="text-lg font-semibold text-emerald-800 dark:text-emerald-300">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="mt-8 rounded-xl border border-zinc-800 p-8"
+        >
+          <h3 className="text-lg font-semibold tracking-wide text-white">
             Your Bulking Targets
           </h3>
-          <p className="mt-1 text-sm text-emerald-700/70 dark:text-emerald-400/70">
+          <p className="mt-1.5 text-sm tracking-wide text-zinc-400">
             Maintenance TDEE: {result.tdee} kcal &middot; +500 kcal surplus
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div className="rounded-lg bg-white/80 p-4 text-center shadow-sm dark:bg-white/5">
-              <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+          <div className="mt-6 grid grid-cols-2 gap-5">
+            <div className="rounded-lg border border-zinc-800 p-5 text-center">
+              <p className="text-3xl font-bold tracking-tight text-white">
                 {result.bulkingCalories}
               </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-emerald-600/70 dark:text-emerald-400/60">
+              <p className="mt-2 text-xs font-medium uppercase tracking-widest text-zinc-400">
                 Daily Calories
               </p>
             </div>
 
-            <div className="rounded-lg bg-white/80 p-4 text-center shadow-sm dark:bg-white/5">
-              <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-lg border border-zinc-800 p-5 text-center">
+              <p className="text-3xl font-bold tracking-tight text-white">
                 {result.proteinTarget}g
               </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-emerald-600/70 dark:text-emerald-400/60">
+              <p className="mt-2 text-xs font-medium uppercase tracking-widest text-zinc-400">
                 Daily Protein
               </p>
             </div>
           </div>
 
           {saved && (
-            <p className="mt-4 text-center text-sm font-medium text-emerald-700 dark:text-emerald-300">
-              Targets saved to your profile!
+            <p className="mt-5 text-center text-sm font-medium tracking-wide text-emerald-400">
+              Targets saved to your profile
             </p>
           )}
-        </div>
+        </motion.div>
       )}
     </div>
   );

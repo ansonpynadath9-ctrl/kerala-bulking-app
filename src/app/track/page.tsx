@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import type { FoodItem } from "@/types/food";
 
 const DEFAULT_CALORIE_TARGET = 2500;
 const DEFAULT_PROTEIN_TARGET = 120;
+const HIGH_CALORIE_THRESHOLD = 400;
 
 interface DailyLogRow {
   id: number;
@@ -42,7 +44,7 @@ export default function TrackPage() {
 
   const [calorieTarget, setCalorieTarget] = useState(DEFAULT_CALORIE_TARGET);
   const [proteinTarget, setProteinTarget] = useState(DEFAULT_PROTEIN_TARGET);
-  const [hasProfile, setHasProfile] = useState(true); // assume true until loaded
+  const [hasProfile, setHasProfile] = useState(true);
 
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -56,6 +58,8 @@ export default function TrackPage() {
     fats: 0,
     entryCount: 0,
   });
+
+  const [summaryKey, setSummaryKey] = useState(0);
 
   const fetchTodaySummary = useCallback(
     async (uid: string) => {
@@ -89,13 +93,14 @@ export default function TrackPage() {
         fats: Math.round(totals.fats),
         entryCount: totals.entryCount,
       });
+
+      setSummaryKey((k) => k + 1);
     },
     [],
   );
 
   useEffect(() => {
     async function init() {
-      // Auth guard
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -107,7 +112,6 @@ export default function TrackPage() {
 
       setUserId(session.user.id);
 
-      // Fetch user profile targets
       const { data: profile } = await supabase
         .from("profiles")
         .select("target_calories, target_protein")
@@ -122,7 +126,6 @@ export default function TrackPage() {
         setHasProfile(false);
       }
 
-      // Fetch food catalogue
       const { data, error } = await supabase
         .from("food_items")
         .select("id, name, calories, protein, carbs, fats, is_budget_friendly")
@@ -135,7 +138,6 @@ export default function TrackPage() {
       }
       setLoading(false);
 
-      // Fetch today's logs for this user
       fetchTodaySummary(session.user.id);
     }
 
@@ -189,22 +191,22 @@ export default function TrackPage() {
   const proteinPct = Math.min(100, (summary.protein / proteinTarget) * 100);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-48">
+    <div className="mx-auto w-full max-w-2xl px-6 py-10 pb-52">
       {/* Today's Summary */}
-      <div className="rounded-xl border border-foreground/10 bg-background p-5 shadow-sm">
+      <div className="rounded-xl border border-zinc-800 p-6 transition-all duration-300 hover:border-zinc-700 hover:shadow-[0_0_15px_rgba(255,255,255,0.03)]">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-bold tracking-tight">
+          <h2 className="text-lg font-bold tracking-wide text-white">
             Today&apos;s Summary
           </h2>
-          <span className="text-xs text-foreground/50">
+          <span className="text-xs tracking-wide text-zinc-400">
             {summary.entryCount} {summary.entryCount === 1 ? "entry" : "entries"} logged
           </span>
         </div>
 
         {!hasProfile && (
-          <div className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+          <div className="mt-5 rounded-lg border border-amber-900/40 px-4 py-3 text-sm tracking-wide text-amber-400">
             <p className="font-medium">No profile targets set</p>
-            <p className="mt-0.5 text-amber-700/80 dark:text-amber-400/70">
+            <p className="mt-1 text-amber-400/70">
               Calculate your bulking targets on the{" "}
               <a href="/" className="font-semibold underline underline-offset-2">
                 Home page
@@ -215,80 +217,86 @@ export default function TrackPage() {
         )}
 
         {/* Calories bar */}
-        <div className="mt-4">
+        <div className="mt-6">
           <div className="flex items-baseline justify-between text-sm">
-            <span className="font-semibold">Calories</span>
-            <span className="text-foreground/60">
-              <span className="font-bold text-foreground">
+            <span className="font-medium tracking-wide text-zinc-400">Calories</span>
+            <span className="tracking-wide text-zinc-400">
+              <span className="font-semibold text-white">
                 {summary.calories}
               </span>{" "}
               / {calorieTarget} kcal
             </span>
           </div>
-          <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-foreground/10">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-              style={{ width: `${caloriePct}%` }}
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+            <motion.div
+              key={`cal-${summaryKey}`}
+              className="h-full rounded-full bg-emerald-500"
+              initial={{ width: 0 }}
+              animate={{ width: `${caloriePct}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
             />
           </div>
         </div>
 
         {/* Protein bar */}
-        <div className="mt-3">
+        <div className="mt-5">
           <div className="flex items-baseline justify-between text-sm">
-            <span className="font-semibold">Protein</span>
-            <span className="text-foreground/60">
-              <span className="font-bold text-foreground">
+            <span className="font-medium tracking-wide text-zinc-400">Protein</span>
+            <span className="tracking-wide text-zinc-400">
+              <span className="font-semibold text-white">
                 {summary.protein}g
               </span>{" "}
               / {proteinTarget}g
             </span>
           </div>
-          <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full bg-foreground/10">
-            <div
-              className="h-full rounded-full bg-blue-500 transition-all duration-500"
-              style={{ width: `${proteinPct}%` }}
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+            <motion.div
+              key={`pro-${summaryKey}`}
+              className="h-full rounded-full bg-emerald-500"
+              initial={{ width: 0 }}
+              animate={{ width: `${proteinPct}%` }}
+              transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
             />
           </div>
         </div>
 
-        {/* Carbs & Fats row */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-foreground/[0.04] px-3 py-2 text-center">
-            <p className="text-lg font-bold">
+        {/* Carbs & Fats */}
+        <div className="mt-6 grid grid-cols-2 gap-4">
+          <div className="rounded-lg border border-zinc-800 px-4 py-3 text-center">
+            <p className="text-lg font-bold text-white">
               {summary.carbs}
-              <span className="text-xs font-normal text-foreground/50">g</span>
+              <span className="text-xs font-normal text-zinc-400">g</span>
             </p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-foreground/50">
+            <p className="mt-1 text-[11px] font-medium uppercase tracking-widest text-zinc-400">
               Carbs
             </p>
           </div>
-          <div className="rounded-lg bg-foreground/[0.04] px-3 py-2 text-center">
-            <p className="text-lg font-bold">
+          <div className="rounded-lg border border-zinc-800 px-4 py-3 text-center">
+            <p className="text-lg font-bold text-white">
               {summary.fats}
-              <span className="text-xs font-normal text-foreground/50">g</span>
+              <span className="text-xs font-normal text-zinc-400">g</span>
             </p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-foreground/50">
+            <p className="mt-1 text-[11px] font-medium uppercase tracking-widest text-zinc-400">
               Fats
             </p>
           </div>
         </div>
       </div>
 
-      <h1 className="mt-8 text-2xl font-bold tracking-tight sm:text-3xl">
+      <h1 className="mt-12 text-2xl font-bold tracking-wide text-white sm:text-3xl">
         Track Food
       </h1>
-      <p className="mt-1 text-sm text-foreground/60">
+      <p className="mt-2 text-sm tracking-wide text-zinc-400">
         Search and browse Kerala foods to track your daily intake.
       </p>
 
       {/* Search bar */}
-      <div className="relative mt-6">
+      <div className="relative mt-8">
         <svg
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
           fill="none"
           viewBox="0 0 24 24"
-          strokeWidth={2}
+          strokeWidth={1.5}
           stroke="currentColor"
         >
           <path
@@ -299,87 +307,110 @@ export default function TrackPage() {
         </svg>
         <input
           type="text"
-          placeholder="Search foods…"
+          placeholder="Search foods..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-foreground/20 bg-background py-2.5 pl-10 pr-4 text-sm shadow-sm transition-colors placeholder:text-foreground/40 focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/30"
+          className="w-full rounded-lg border border-zinc-800 bg-transparent py-2.5 pl-10 pr-4 text-sm tracking-wide text-white transition-colors duration-200 placeholder:text-zinc-600 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
         />
       </div>
 
       {/* States */}
       {loading && (
-        <p className="mt-10 text-center text-sm text-foreground/50">
-          Loading foods…
+        <p className="mt-12 text-center text-sm tracking-wide text-zinc-400">
+          Loading foods...
         </p>
       )}
 
       {error && (
-        <p className="mt-10 text-center text-sm text-red-600 dark:text-red-400">
+        <p className="mt-12 text-center text-sm tracking-wide text-red-400">
           {error}
         </p>
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="mt-10 text-center text-sm text-foreground/50">
+        <p className="mt-12 text-center text-sm tracking-wide text-zinc-400">
           {search ? "No foods match your search." : "No food items found."}
         </p>
       )}
 
       {/* Food cards */}
       <ul className="mt-6 space-y-3">
-        {filtered.map((food) => {
+        {filtered.map((food, index) => {
           const isSelected = selectedFood?.id === food.id;
+          const isHighCal = food.calories >= HIGH_CALORIE_THRESHOLD;
           return (
-            <li
+            <motion.li
               key={food.id}
               role="button"
               tabIndex={0}
               onClick={() => handleSelect(food)}
-              onKeyDown={(e) => {
+              onKeyDown={(e: React.KeyboardEvent) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   handleSelect(food);
                 }
               }}
-              className={`cursor-pointer rounded-xl border-2 p-4 shadow-sm transition-all hover:shadow-md ${
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.03 }}
+              className={`cursor-pointer rounded-xl border p-5 transition-all duration-300 ${
                 isSelected
-                  ? "border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-500/30 dark:bg-emerald-950/20"
-                  : "border-transparent bg-background"
+                  ? "border-zinc-600 shadow-[0_0_20px_rgba(255,255,255,0.05)]"
+                  : "border-zinc-800 hover:border-zinc-700 hover:shadow-[0_0_15px_rgba(255,255,255,0.03)]"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-base font-semibold leading-tight">
-                  {food.name}
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  {food.is_budget_friendly && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                  )}
+                  {isHighCal && !food.is_budget_friendly && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                  )}
+                  <h3 className="text-base font-semibold leading-tight tracking-wide text-white">
+                    {food.name}
+                  </h3>
+                </div>
 
-                {food.is_budget_friendly && (
-                  <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                    Student Budget
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {food.is_budget_friendly && (
+                    <span className="shrink-0 rounded-full border border-emerald-800 px-2.5 py-0.5 text-xs font-medium tracking-wide text-emerald-400">
+                      Budget
+                    </span>
+                  )}
+                  {isHighCal && (
+                    <span className="shrink-0 rounded-full border border-orange-800 px-2.5 py-0.5 text-xs font-medium tracking-wide text-orange-400">
+                      High-Cal
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+              <div className="mt-4 grid grid-cols-4 gap-3 text-center">
                 <MacroCell label="Calories" value={food.calories} unit="kcal" />
                 <MacroCell label="Protein" value={food.protein} unit="g" />
                 <MacroCell label="Carbs" value={food.carbs} unit="g" />
                 <MacroCell label="Fats" value={food.fats} unit="g" />
               </div>
-            </li>
+            </motion.li>
           );
         })}
       </ul>
 
       {/* Bottom log panel */}
       {selectedFood && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/10 bg-background/95 px-4 py-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur-sm">
-          <div className="mx-auto flex max-w-2xl flex-col gap-4 sm:flex-row sm:items-end">
-            {/* Food name + quantity */}
+        <motion.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-black/95 px-6 py-5 backdrop-blur-md"
+        >
+          <div className="mx-auto flex max-w-2xl flex-col gap-5 sm:flex-row sm:items-end">
             <div className="flex-1">
-              <p className="text-sm font-semibold">{selectedFood.name}</p>
+              <p className="text-sm font-semibold tracking-wide text-white">{selectedFood.name}</p>
               <label
                 htmlFor="quantity"
-                className="mt-1.5 block text-xs text-foreground/60"
+                className="mt-2 block text-xs tracking-wide text-zinc-400"
               >
                 Quantity / Servings
               </label>
@@ -392,12 +423,11 @@ export default function TrackPage() {
                 onChange={(e) =>
                   setQuantity(Math.max(0.5, Number(e.target.value)))
                 }
-                className="mt-1 w-24 rounded-lg border border-foreground/20 bg-background px-3 py-2 text-sm shadow-sm focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/30"
+                className="mt-1.5 w-24 rounded-lg border border-zinc-800 bg-transparent px-3 py-2 text-sm tracking-wide text-white transition-colors duration-200 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
               />
             </div>
 
-            {/* Dynamic macros */}
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-4 gap-3 text-center">
               <MacroCell
                 label="Calories"
                 value={Math.round(selectedFood.calories * quantity)}
@@ -420,24 +450,27 @@ export default function TrackPage() {
               />
             </div>
 
-            {/* Add button */}
             <button
               type="button"
               onClick={handleAddToLog}
               disabled={submitting}
-              className="w-full shrink-0 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
+              className="w-full shrink-0 rounded-lg bg-white px-5 py-2.5 text-sm font-bold tracking-wide text-black transition-all duration-200 hover:bg-zinc-200 disabled:opacity-50 sm:w-auto"
             >
-              {submitting ? "Saving…" : "Add to Daily Log"}
+              {submitting ? "Saving..." : "Add to Daily Log"}
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-foreground px-5 py-3 text-sm font-medium text-background shadow-lg">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-zinc-800 bg-zinc-900 px-5 py-3 text-sm font-medium tracking-wide text-white shadow-2xl"
+        >
           {toast}
-        </div>
+        </motion.div>
       )}
     </div>
   );
@@ -453,12 +486,12 @@ function MacroCell({
   unit: string;
 }) {
   return (
-    <div className="rounded-lg bg-foreground/[0.04] px-2 py-2">
-      <p className="text-lg font-bold leading-none">
+    <div className="rounded-lg border border-zinc-800/50 px-2 py-2">
+      <p className="text-lg font-bold leading-none text-white">
         {value}
-        <span className="text-xs font-normal text-foreground/50"> {unit}</span>
+        <span className="text-xs font-normal text-zinc-400"> {unit}</span>
       </p>
-      <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-foreground/50">
+      <p className="mt-1.5 text-[11px] font-medium uppercase tracking-widest text-zinc-400">
         {label}
       </p>
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 
 interface Profile {
@@ -54,42 +55,47 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <p className="text-sm text-foreground/50">Loading profile…</p>
+        <p className="text-sm tracking-wide text-zinc-400">Loading profile...</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-10">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="mx-auto w-full max-w-md px-6 py-14"
+    >
       {/* Header */}
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <h1 className="text-2xl font-bold tracking-wide text-white sm:text-3xl">
         User Profile
       </h1>
-      <p className="mt-1 text-sm text-foreground/60">{email}</p>
+      <p className="mt-2 text-sm tracking-wide text-zinc-400">{email}</p>
 
       {/* Bulking targets */}
-      <div className="mt-8 rounded-xl border border-emerald-500/30 bg-emerald-50 p-6 dark:bg-emerald-950/30">
-        <h2 className="text-lg font-semibold text-emerald-800 dark:text-emerald-300">
+      <div className="mt-10 rounded-xl border border-zinc-800 p-8 transition-all duration-300 hover:border-zinc-700 hover:shadow-[0_0_15px_rgba(255,255,255,0.03)]">
+        <h2 className="text-lg font-semibold tracking-wide text-white">
           Your Bulking Targets
         </h2>
 
         {profile ? (
           <>
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              <div className="rounded-lg bg-white/80 p-4 text-center shadow-sm dark:bg-white/5">
-                <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+            <div className="mt-6 grid grid-cols-2 gap-5">
+              <div className="rounded-lg border border-zinc-800 p-5 text-center">
+                <p className="text-3xl font-bold tracking-tight text-white">
                   {profile.target_calories}
                 </p>
-                <p className="mt-1 text-xs font-medium uppercase tracking-wide text-emerald-600/70 dark:text-emerald-400/60">
+                <p className="mt-2 text-xs font-medium uppercase tracking-widest text-zinc-400">
                   Daily Calories
                 </p>
               </div>
 
-              <div className="rounded-lg bg-white/80 p-4 text-center shadow-sm dark:bg-white/5">
-                <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-lg border border-zinc-800 p-5 text-center">
+                <p className="text-3xl font-bold tracking-tight text-white">
                   {profile.target_protein}g
                 </p>
-                <p className="mt-1 text-xs font-medium uppercase tracking-wide text-emerald-600/70 dark:text-emerald-400/60">
+                <p className="mt-2 text-xs font-medium uppercase tracking-widest text-zinc-400">
                   Daily Protein
                 </p>
               </div>
@@ -98,20 +104,20 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => router.push("/")}
-              className="mt-5 w-full rounded-lg border border-emerald-500/30 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-100/60 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+              className="mt-6 w-full rounded-lg border border-zinc-800 px-4 py-2.5 text-sm font-medium tracking-wide text-zinc-400 transition-all duration-200 hover:border-zinc-600 hover:text-white"
             >
               Reset Goals
             </button>
           </>
         ) : (
-          <div className="mt-4">
-            <p className="text-sm text-emerald-700/80 dark:text-emerald-400/70">
+          <div className="mt-5">
+            <p className="text-sm tracking-wide text-zinc-400">
               You haven&apos;t set your bulking targets yet.
             </p>
             <button
               type="button"
               onClick={() => router.push("/")}
-              className="mt-3 w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              className="mt-4 w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold tracking-wide text-black transition-all duration-200 hover:bg-zinc-200"
             >
               Calculate Your Targets
             </button>
@@ -124,10 +130,10 @@ export default function ProfilePage() {
         type="button"
         disabled={signingOut}
         onClick={handleSignOut}
-        className="mt-8 w-full rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30"
+        className="mt-8 w-full rounded-lg border border-zinc-800 px-4 py-2.5 text-sm font-medium tracking-wide text-zinc-400 transition-all duration-200 hover:border-red-900 hover:text-red-400 disabled:opacity-50"
       >
-        {signingOut ? "Signing out…" : "Sign Out"}
+        {signingOut ? "Signing out..." : "Sign Out"}
       </button>
-    </div>
+    </motion.div>
   );
 }

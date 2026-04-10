@@ -36,19 +36,22 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-foreground/10 bg-background">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="text-lg font-bold tracking-tight">
-          Kerala Bulking App
+    <nav className="sticky top-0 z-50 border-b border-zinc-800/60 bg-black/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <Link
+          href="/"
+          className="text-lg font-bold tracking-wide text-white"
+        >
+          Kerala Bulking
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
+                className="text-sm font-medium tracking-wide text-zinc-400 transition-colors duration-200 hover:text-white"
               >
                 {link.label}
               </Link>
@@ -60,7 +63,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/profile"
-                  className="text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
+                  className="text-sm font-medium tracking-wide text-zinc-400 transition-colors duration-200 hover:text-white"
                 >
                   Profile
                 </Link>
@@ -69,7 +72,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-lg border border-foreground/20 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-foreground/5"
+                  className="rounded-lg border border-zinc-800 px-3.5 py-1.5 text-sm font-medium tracking-wide text-zinc-400 transition-all duration-200 hover:border-zinc-600 hover:text-white"
                 >
                   Sign Out
                 </button>
@@ -79,7 +82,7 @@ export default function Navbar() {
             <li>
               <Link
                 href="/login"
-                className="rounded-lg bg-foreground px-3 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="rounded-lg bg-white px-3.5 py-1.5 text-sm font-medium tracking-wide text-black transition-all duration-200 hover:bg-zinc-200"
               >
                 Sign In
               </Link>
@@ -87,10 +90,10 @@ export default function Navbar() {
           )}
         </ul>
 
-        {/* Mobile hamburger button */}
+        {/* Mobile hamburger */}
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-md p-2 text-foreground/70 hover:text-foreground md:hidden"
+          className="inline-flex items-center justify-center rounded-md p-2 text-zinc-400 transition-colors duration-200 hover:text-white md:hidden"
           aria-label="Toggle menu"
           onClick={() => setMenuOpen(!menuOpen)}
         >
@@ -98,7 +101,7 @@ export default function Navbar() {
             className="h-6 w-6"
             fill="none"
             viewBox="0 0 24 24"
-            strokeWidth={2}
+            strokeWidth={1.5}
             stroke="currentColor"
           >
             {menuOpen ? (
@@ -120,12 +123,12 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <ul className="border-t border-foreground/10 px-4 pb-4 md:hidden">
+        <ul className="border-t border-zinc-800/60 px-6 pb-5 pt-2 md:hidden">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="block py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
+                className="block py-2.5 text-sm font-medium tracking-wide text-zinc-400 transition-colors duration-200 hover:text-white"
                 onClick={() => setMenuOpen(false)}
               >
                 {link.label}
@@ -138,7 +141,7 @@ export default function Navbar() {
               <li>
                 <Link
                   href="/profile"
-                  className="block py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
+                  className="block py-2.5 text-sm font-medium tracking-wide text-zinc-400 transition-colors duration-200 hover:text-white"
                   onClick={() => setMenuOpen(false)}
                 >
                   Profile
@@ -148,7 +151,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="mt-1 w-full rounded-lg border border-foreground/20 py-2 text-sm font-medium transition-colors hover:bg-foreground/5"
+                  className="mt-2 w-full rounded-lg border border-zinc-800 py-2.5 text-sm font-medium tracking-wide text-zinc-400 transition-all duration-200 hover:border-zinc-600 hover:text-white"
                 >
                   Sign Out
                 </button>
@@ -158,7 +161,7 @@ export default function Navbar() {
             <li>
               <Link
                 href="/login"
-                className="mt-1 block rounded-lg bg-foreground py-2 text-center text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="mt-2 block rounded-lg bg-white py-2.5 text-center text-sm font-medium tracking-wide text-black transition-all duration-200 hover:bg-zinc-200"
                 onClick={() => setMenuOpen(false)}
               >
                 Sign In
